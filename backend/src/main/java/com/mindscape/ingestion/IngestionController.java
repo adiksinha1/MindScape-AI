@@ -235,6 +235,12 @@ public final class IngestionController {
             ".java", ".py", ".js", ".jsx", ".ts", ".tsx", ".c", ".cpp", ".h", ".cs", ".go", ".rs", ".kt", 
             ".txt", ".md", ".json", ".yml", ".yaml", ".xml", ".html", ".css", ".sql"
         );
+        Set<String> ignoredDirs = Set.of(
+            "/node_modules/", "/.git/", "/target/", "/build/", "/dist/", "/bin/", "/obj/", "/.gradle/", "/.idea/", "/.vscode/"
+        );
+        Set<String> ignoredFiles = Set.of(
+            "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "composer.lock", "cargo.lock", "package.json.lock"
+        );
 
         try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(bytes))) {
             ZipEntry entry;
@@ -244,6 +250,30 @@ public final class IngestionController {
                     continue;
                 }
                 String name = entry.getName();
+                String lowercaseName = name.toLowerCase();
+
+                // Skip ignored directories
+                boolean skipDir = false;
+                for (String dir : ignoredDirs) {
+                    if (lowercaseName.contains(dir.toLowerCase())) {
+                        skipDir = true;
+                        break;
+                    }
+                }
+                if (skipDir) continue;
+
+                // Extract filename
+                String filename = name.contains("/") ? name.substring(name.lastIndexOf("/") + 1) : name;
+                if (ignoredFiles.contains(filename.toLowerCase())) {
+                    continue;
+                }
+
+                // Skip extremely large files
+                long size = entry.getSize();
+                if (size > 500000) { // skip files larger than 500KB
+                    continue;
+                }
+
                 String ext = name.contains(".") ? name.substring(name.lastIndexOf(".")).toLowerCase() : "";
                 if (textExtensions.contains(ext)) {
                     sb.append("--- File: ").append(name).append(" ---\n");
