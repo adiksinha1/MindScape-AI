@@ -36,7 +36,7 @@ api.interceptors.response.use((response) => {
     localStorage.removeItem('neuroverse_token');
     localStorage.removeItem('neuroverse_user');
     localStorage.removeItem('neuroverse_project_id');
-    window.location.href = window.location.pathname.startsWith('/MindScape-AI') ? '/MindScape-AI/login' : '/login';
+    window.location.href = window.location.pathname.startsWith('/MindScape-AI') ? '/MindScape-AI/#/login' : '/#/login';
   }
   return Promise.reject(error);
 });

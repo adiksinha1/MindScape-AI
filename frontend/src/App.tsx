@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LandingPage } from './pages/landing/LandingPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { SignupPage } from './pages/auth/SignupPage';
@@ -17,7 +17,7 @@ import { SettingsView } from './pages/dashboard/SettingsView';
 
 const App: React.FC = () => {
   return (
-    <BrowserRouter basename={import.meta.env.DEV ? '/' : '/MindScape-AI'}>
+    <HashRouter>
       <Routes>
         {/* Public Pages */}
         <Route path="/" element={<LandingPage />} />
@@ -41,7 +41,7 @@ const App: React.FC = () => {
         {/* Catch-all fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 };
 
