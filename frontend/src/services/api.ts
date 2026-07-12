@@ -1,6 +1,17 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:7000/api/v1';
+const getBaseURL = () => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  // Auto-detect GitHub Pages production host and route to Render secure backend
+  if (window.location.hostname.includes('github.io')) {
+    return 'https://mindscape-ai-f5b0.onrender.com/api/v1';
+  }
+  return 'http://localhost:7000/api/v1';
+};
+
+const API_URL = getBaseURL();
 
 export const api = axios.create({
   baseURL: API_URL,
