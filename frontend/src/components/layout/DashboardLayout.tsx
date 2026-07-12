@@ -34,6 +34,14 @@ export const DashboardLayout: React.FC = () => {
   const [newProjectName, setNewProjectName] = useState('');
   const [newProjectDesc, setNewProjectDesc] = useState('');
   const [creatingProject, setCreatingProject] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Clear modal error on open
+  useEffect(() => {
+    if (createProjectModalOpen) {
+      setError(null);
+    }
+  }, [createProjectModalOpen]);
 
   // Sync projects and notifications on load
   useEffect(() => {
@@ -74,6 +82,7 @@ export const DashboardLayout: React.FC = () => {
     if (!newProjectName.trim()) return;
 
     setCreatingProject(true);
+    setError(null);
     try {
       const res = await api.post('/projects', {
         name: newProjectName,
@@ -86,8 +95,13 @@ export const DashboardLayout: React.FC = () => {
       setNewProjectName('');
       setNewProjectDesc('');
       navigate('/dashboard'); // go back to overview
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to create project', err);
+      if (window.location.protocol === 'https:' && api.defaults.baseURL?.startsWith('http://localhost')) {
+        setError('Browser security blocked the request. HTTPS pages (GitHub Pages) cannot connect to local HTTP servers due to Mixed Content. Please run the frontend locally at http://localhost:5173');
+      } else {
+        setError(err.response?.data?.message || err.message || 'Failed to connect to the backend server. Make sure it is running on port 7000.');
+      }
     } finally {
       setCreatingProject(false);
     }
@@ -326,7 +340,13 @@ export const DashboardLayout: React.FC = () => {
             </button>
             <h3 className="text-2xl font-bold text-white mb-2">Create Workspace</h3>
             <p className="text-gray-400 text-xs mb-6 font-light">Set up a container to ingest files and map a knowledge galaxy.</p>
-            
+
+            {error && (
+              <div className="mb-5 p-4 rounded-2xl bg-pink-950/20 border border-pink-500/30 text-pink-200 text-xs leading-relaxed font-light">
+                {error}
+              </div>
+            )}
+
             <form onSubmit={handleCreateProject} className="space-y-5">
               <div>
                 <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Universe Name</label>
