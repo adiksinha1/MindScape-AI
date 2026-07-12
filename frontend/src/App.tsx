@@ -17,7 +17,7 @@ import { SettingsView } from './pages/dashboard/SettingsView';
 
 const App: React.FC = () => {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.DEV ? '/' : '/MindScape-AI'}>
       <Routes>
         {/* Public Pages */}
         <Route path="/" element={<LandingPage />} />
